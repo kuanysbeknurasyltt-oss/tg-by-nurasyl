@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TG by Nurasyl</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f8;font-family:Arial;color:#172536}
+header{background:#1687f8;color:white;padding:20px;font-size:23px;font-weight:bold}
+main{max-width:650px;margin:auto;background:white;height:90vh;display:flex;flex-direction:column}
+#login{padding:15px;display:flex;gap:8px}
+input{padding:13px;border:1px solid #ddd;border-radius:12px;min-width:0;flex:1;font-size:16px}
+button{background:#1687f8;color:white;border:0;border-radius:12px;padding:12px}
+#messages{flex:1;overflow:auto;list-style:none;padding:12px}
+li{background:#eaf3ff;padding:12px;border-radius:12px;margin:8px 0}
+#sendbox{display:flex;gap:8px;padding:12px}
+</style>
+</head>
+<body>
+<main>
+<header>✈ TG by Nurasyl</header>
+<div id="login">
+<input id="name" placeholder="Твоё имя">
+<button onclick="join()">Войти</button>
+</div>
+<ul id="messages"></ul>
+<form id="sendbox">
+<input id="message" placeholder="Написать сообщение..." disabled>
+<button id="send" disabled>➤</button>
+</form>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io();
+let joined=false;
+function join(){
+ const name=document.getElementById('name').value.trim();
+ if(!name)return;
+ socket.emit('join',name);
+ joined=true;
+ document.getElementById('name').disabled=true;
+ document.getElementById('message').disabled=false;
+ document.getElementById('send').disabled=false;
+}
+document.getElementById('sendbox').addEventListener('submit',e=>{
+ e.preventDefault();
+ const input=document.getElementById('message');
+ if(!joined||!input.value.trim())return;
+ socket.emit('message',input.value.trim());
+ input.value='';
+});
+socket.on('message',m=>{
+ const li=document.createElement('li');
+ const b=document.createElement('b');
+ b.textContent=m.name+': ';
+ const span=document.createElement('span');
+ span.textContent=m.text;
+ li.append(b,span);
+ document.getElementById('messages').append(li);
+});
+</script>
+</body>
+</html>
